@@ -34,5 +34,12 @@ namespace AV{
         static SQInteger createVertexArrayObject(HSQUIRRELVM vm);
         static SQInteger genPerlinNoiseTexture(HSQUIRRELVM vm);
         static SQInteger waitForStreamingCompletion(HSQUIRRELVM vm);
+        static SQInteger writeFloats(HSQUIRRELVM vm);
+
+    public:
+        /**
+        Whether count floats written at offset bytes fit in a blob of blobSizeBytes.
+        */
+        static bool writeFloatsFit(size_t blobSizeBytes, SQInteger offset, size_t count);
     };
 }

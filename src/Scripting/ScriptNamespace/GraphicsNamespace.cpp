@@ -24,6 +24,8 @@
 
 #include <sqstdblob.h>
 #include <limits>
+#include <string>
+#include <cstring>
 
 namespace AV{
 
@@ -389,6 +391,51 @@ namespace AV{
         return 1;
     }
 
+    bool GraphicsNamespace::writeFloatsFit(size_t blobSizeBytes, SQInteger offset, size_t count){
+        if(offset < 0) return false;
+        const size_t start = static_cast<size_t>(offset);
+        return start <= blobSizeBytes && count <= (blobSizeBytes - start) / sizeof(float);
+    }
+
+    SQInteger GraphicsNamespace::writeFloats(HSQUIRRELVM vm){
+        SQUserPointer blobData = 0;
+        if(SQ_FAILED(sqstd_getblob(vm, 2, &blobData))){
+            return sq_throwerror(vm, "writeFloats expects a blob.");
+        }
+        const SQInteger blobSize = sqstd_getblobsize(vm, 2);
+
+        SQInteger offset;
+        sq_getinteger(vm, 3, &offset);
+
+        const SQInteger first = 4;
+        const SQInteger top = sq_gettop(vm);
+        const size_t count = static_cast<size_t>(top - first + 1);
+        if(!writeFloatsFit(static_cast<size_t>(blobSize), offset, count)){
+            return sq_throwerror(vm, "writeFloats would write outside the blob.");
+        }
+
+        //Checked before anything is written, so a failed call leaves the blob as it was.
+        for(SQInteger i = first; i <= top; i++){
+            const SQObjectType type = sq_gettype(vm, i);
+            if(type != OT_FLOAT && type != OT_INTEGER){
+                const std::string error = "writeFloats value " + std::to_string(i - first + 1) + " is not a number.";
+                return sq_throwerror(vm, error.c_str());
+            }
+        }
+
+        char* out = static_cast<char*>(blobData) + offset;
+        for(SQInteger i = first; i <= top; i++){
+            SQFloat value;
+            sq_getfloat(vm, i, &value);
+            const float f = static_cast<float>(value);
+            memcpy(out, &f, sizeof(float));
+            out += sizeof(float);
+        }
+
+        sq_pushinteger(vm, offset + static_cast<SQInteger>(count * sizeof(float)));
+        return 1;
+    }
+
     SQInteger GraphicsNamespace::createIndexBuffer(HSQUIRRELVM vm){
 
         SQInteger indexType;
@@ -633,6 +680,15 @@ namespace AV{
         @returns:The found material. An error is thrown if nothing is found.
         */
         ScriptUtils::addFunction(vm, getMaterialByName, "getMaterialByName", 2, ".s");
+        /**SQFunction
+        @name writeFloats
+        @desc Write any number of values into a blob as 32 bit floats, starting at a byte offset. One call in place of a blob.writen per float, for script that fills vertex data every frame. The blob is never resized; nothing is written if any value would land outside it. The blob's own read/write position is neither read nor moved.
+        @param1:DataBlob: The blob to write into.
+        @param2:Integer: Byte offset of the first value.
+        @param3:Float: The values, as many as needed. Integers are converted.
+        @returns:The byte offset just past the last value written.
+        */
+        ScriptUtils::addFunction(vm, writeFloats, "writeFloats", -3, ".xi");
 
         ScriptUtils::addFunction(vm, waitForStreamingCompletion, "waitForStreamingCompletion");
     }
