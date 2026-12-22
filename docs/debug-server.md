@@ -66,7 +66,7 @@ Ogre-Next scene nodes have **no names** — each is addressed by its numeric **i
 
 ```jsonc
 {
-  "engineVersion": "0.2.0 unstable",
+  "engineVersion": "0.3.0 unstable",
   "gitHash": "6946087",
   "apiVersion": 5,
   "uptimeSeconds": 42.7,
