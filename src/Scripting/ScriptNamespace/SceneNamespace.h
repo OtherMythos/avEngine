@@ -44,6 +44,8 @@ namespace AV{
 
         static SQInteger createTagPoint(HSQUIRRELVM vm);
         static SQInteger destroyMovableObject(HSQUIRRELVM vm);
+        static SQInteger setNodeDefragmentation(HSQUIRRELVM vm);
+        static SQInteger defragmentNodes(HSQUIRRELVM vm);
 
         static Ogre::SceneManager* _scene;
     };

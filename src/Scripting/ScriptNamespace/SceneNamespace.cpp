@@ -16,6 +16,7 @@
 #include "Scripting/ScriptNamespace/Classes/Ogre/Graphics/MeshUserData.h"
 
 #include "System/BaseSingleton.h"
+#include "System/Base.h"
 
 #include "Scripting/ScriptObjectTypeTags.h"
 #include "Scripting/ScriptNamespace/Classes/Vector3UserData.h"
@@ -418,6 +419,21 @@ namespace AV{
         return 0;
     }
 
+    SQInteger SceneNamespace::setNodeDefragmentation(HSQUIRRELVM vm){
+        SQBool enabled;
+        sq_getbool(vm, 2, &enabled);
+
+        BaseSingleton::getBase()->setNodeDefragmentation(enabled);
+
+        return 0;
+    }
+
+    SQInteger SceneNamespace::defragmentNodes(HSQUIRRELVM vm){
+        BaseSingleton::getBase()->defragmentNodes();
+
+        return 0;
+    }
+
     /**SQNamespace
     @name _scene
     @desc A namespace allowing access to the scene.
@@ -553,6 +569,17 @@ namespace AV{
         @param1:SceneNode:The node to update.
         */
         ScriptUtils::addFunction(vm, notifyStaticDirty, "notifyStaticDirty", 2, ".u");
+        /**SQFunction
+        @name setNodeDefragmentation
+        @desc Set whether scene nodes are compacted automatically. By default, whenever more than 100 nodes at one hierarchy depth have been destroyed, Ogre closes the gaps by moving every node after them, which makes destroying a large hierarchy slow. With this off the gaps stay until new nodes reuse them. Switching it back on compacts all nodes once, but nodes at depths which already existed are then only compacted by defragmentNodes.
+        @param1:bool: Whether nodes are compacted automatically.
+        */
+        ScriptUtils::addFunction(vm, setNodeDefragmentation, "setNodeDefragmentation", 2, ".b");
+        /**SQFunction
+        @name defragmentNodes
+        @desc Compact the scene's nodes now, closing any gaps left by destroyed nodes.
+        */
+        ScriptUtils::addFunction(vm, defragmentNodes, "defragmentNodes");
     }
 
 }

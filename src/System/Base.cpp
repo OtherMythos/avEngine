@@ -332,6 +332,30 @@ namespace AV {
         if(!mSimulationClock.inTick()) mAudioManager->setSimulationPaused(true);
     }
 
+    inline void Base::_updateNodeDefragmentation(){
+        //Ogre creates a depth level the first time a node that deep appears, with
+        //automatic compaction on, so switching it off has to be reapplied.
+        if(mNodeDefragmentation) return;
+        _sceneManager->_getNodeMemoryManager(Ogre::SCENE_DYNAMIC).neverDefragment();
+        _sceneManager->_getNodeMemoryManager(Ogre::SCENE_STATIC).neverDefragment();
+    }
+
+    void Base::setNodeDefragmentation(bool enabled){
+        if(enabled == mNodeDefragmentation) return;
+        mNodeDefragmentation = enabled;
+        if(enabled){
+            //Ogre can't switch compaction back on for a depth level, so compact them once now.
+            defragmentNodes();
+        }else{
+            _updateNodeDefragmentation();
+        }
+    }
+
+    void Base::defragmentNodes(){
+        _sceneManager->_getNodeMemoryManager(Ogre::SCENE_DYNAMIC).defragment();
+        _sceneManager->_getNodeMemoryManager(Ogre::SCENE_STATIC).defragment();
+    }
+
     bool Base::resumeSimulation(double speed){
         if(!mSimulationClock.resume(speed)) return false;
         mAudioManager->setSimulationPaused(false);
@@ -383,6 +407,7 @@ namespace AV {
                 _sceneManager->updateSceneGraph();
                 mSceneGraphStale = false;
             }
+            _updateNodeDefragmentation();
             mScriptingStateManager->updateBaseState();
             mScriptPluginManager->updateSceneSafe();
             if(mScriptWorkerManager) mScriptWorkerManager->update();

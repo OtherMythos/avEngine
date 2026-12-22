@@ -81,6 +81,9 @@ namespace AV {
         void pauseSimulation(const std::string& reason);
         bool resumeSimulation(double speed);
 
+        void setNodeDefragmentation(bool enabled);
+        void defragmentNodes();
+
         bool systemEventReceiver(const Event &e);
 
     protected:
@@ -90,6 +93,8 @@ namespace AV {
         void _initialise();
 
     private:
+        void _updateNodeDefragmentation();
+
         std::shared_ptr<Window> _window;
         //std::shared_ptr<Ogre::Root> _root;
         Ogre::Root* _root;
@@ -133,6 +138,7 @@ namespace AV {
         int mPreviousRenderCount = 0;
         //A tick has run since Ogre last updated the scene graph, which only rendering does.
         bool mSceneGraphStale = false;
+        bool mNodeDefragmentation = true;
 
         bool open = true;
         int mExitCode = 0;
