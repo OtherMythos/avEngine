@@ -23,7 +23,7 @@ if(APPLE)
         ${srcs}
         ${hdrs}
 
-        "${CMAKE_SOURCE_DIR}/src/Window/SDL2Window/MacOS/MacOSUtils.mm"
+        "${CMAKE_SOURCE_DIR}/src/Window/SDL3Window/MacOS/MacOSUtils.mm"
     )
 
     #The Ogre frameworks are copied into the av app bundle, so the test executable
@@ -51,7 +51,7 @@ if(APPLE)
         ${Squirrel_LIBRARY}
         ${Ogre_LIBRARY}
         ${EntityX_LIBRARY}
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
         ${Colibri_LIBRARY}
         ${Bullet_LIBRARY}
         ${OpenALSoft_LIBRARY}
@@ -88,7 +88,7 @@ elseif(WIN32)
         ${Squirrel_LIBRARY}
         ${Ogre_LIBRARY}
         ${EntityX_LIBRARY}
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
         ${Colibri_LIBRARY}
         ${Bullet_LIBRARY}
         ${OpenALSoft_LIBRARY}
@@ -115,7 +115,7 @@ else()
 
         ${Squirrel_STD_LIBRARY}
         ${Squirrel_LIBRARY}
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
         ${Bullet_LIBRARY}
         ${Colibri_LIBRARY}
         ${OpenALSoft_LIBRARY}

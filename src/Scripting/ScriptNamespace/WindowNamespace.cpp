@@ -2,7 +2,7 @@
 
 #include "System/BaseSingleton.h"
 #include "Window/Window.h"
-#include "Window/SDL2Window/SDL2Window.h"
+#include "Window/SDL3Window/SDL3Window.h"
 #include "Input/InputManager.h"
 
 #include "Event/Events/DebuggerToolEvent.h"
@@ -13,7 +13,7 @@
 #include "Scripting/ScriptNamespace/Classes/Vector2UserData.h"
 
 #ifdef __APPLE__
-    #include "Window/SDL2Window/MacOS/MacOSUtils.h"
+    #include "Window/SDL3Window/MacOS/MacOSUtils.h"
 #endif
 
 namespace AV{
@@ -233,10 +233,7 @@ namespace AV{
             return 1;
         }
 
-        //TODO move this out of the namespace.
-        int numDisplays = SDL_GetNumVideoDisplays();
-
-        sq_pushinteger(vm, numDisplays);
+        sq_pushinteger(vm, SDL3Window::getNumDisplays());
 
         return 1;
     }
@@ -367,7 +364,7 @@ namespace AV{
         sq_getinteger(vm, 2, &idx);
 
         SDL_Rect rect;
-        if(SDL_GetDisplayBounds(static_cast<int>(idx), &rect) < 0){
+        if(!SDL3Window::getDisplayBounds(static_cast<int>(idx), &rect)){
             std::string error = "Unable to find display with idx ";
             error += std::to_string(idx);
             return sq_throwerror(vm, error.c_str());
@@ -383,7 +380,7 @@ namespace AV{
         sq_getinteger(vm, 2, &idx);
 
         SDL_Rect rect;
-        if(SDL_GetDisplayBounds(static_cast<int>(idx), &rect) < 0){
+        if(!SDL3Window::getDisplayBounds(static_cast<int>(idx), &rect)){
             std::string error = "Unable to find display with idx ";
             error += std::to_string(idx);
             return sq_throwerror(vm, error.c_str());

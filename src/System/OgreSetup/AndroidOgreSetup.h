@@ -13,8 +13,7 @@
 #include "Terrain/terra/Hlms/OgreHlmsTerra.h"
 #include "Compositor/OgreCompositorWorkspace.h"
 
-#include <SDL.h>
-#include <SDL_syswm.h>
+#include <SDL3/SDL.h>
 
 #include <OgreVulkanPlugin.h>
 #include <OgreParticleFXPlugin.h>
@@ -44,7 +43,7 @@ namespace AV{
         }
 
         void setupOgreWindow(Window *window){
-            SDL2Window *sdlWindow = (SDL2Window*)window;
+            SDL3Window *sdlWindow = (SDL3Window*)window;
 
             Ogre::NameValuePairList params;
 

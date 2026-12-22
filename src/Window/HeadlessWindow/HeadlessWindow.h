@@ -4,7 +4,7 @@
 
 #include "Window/Window.h"
 
-#include "Window/SDL2Window/SDL2InputMapper.h"
+#include "Window/SDL3Window/SDL3InputMapper.h"
 
 namespace AV {
     class InputManager;
@@ -65,11 +65,11 @@ namespace AV {
         }
 
     private:
-        //SDL2InputMapper only ever references SDL's key and controller constants, never
+        //SDL3InputMapper only ever references SDL's key and controller constants, never
         //the SDL runtime, so it works unchanged with no SDL subsystem initialised. Reusing
         //it means scripts map inputs identically headless and windowed, and the debug
         //server's input playback (which injects at the action level) just works.
-        SDL2InputMapper inputMapper;
+        SDL3InputMapper inputMapper;
 
         GuiInputProcessor* mGuiInputProcessor;
         InputManager* mInputManager;

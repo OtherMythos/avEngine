@@ -2,7 +2,7 @@
 
 ## How the build is laid out
 
-The engine uses **CMake**. Third-party dependencies (Ogre-Next, Bullet, Squirrel, SDL2,
+The engine uses **CMake**. Third-party dependencies (Ogre-Next, Bullet, Squirrel, SDL3,
 Colibri, …) are **pre-built** into an `avBuilt/<BuildType>` directory by the separate
 [avBuild](https://github.com/OtherMythos/avBuild) scripts, and their location is passed to
 CMake as `AV_LIBS_DIR`. You do **not** rebuild dependencies as part of normal work.

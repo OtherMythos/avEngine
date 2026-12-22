@@ -93,7 +93,7 @@ namespace AV{
         }
 
         _dropMatching(Kind::MouseButton, 0, button);
-        //Through the router, exactly as SDL2Window does, so hit testing agrees
+        //Through the router, exactly as SDL3Window does, so hit testing agrees
         //and a press an overlay consumes is owned by that overlay here too.
         router->injectMouseButton(button, pressed);
 

@@ -18,7 +18,7 @@ namespace AV{
     INPUT_TYPE_PRESSED is defined as "duration == 0". Re-asserting a held button every
     frame would reset its duration and refire "pressed" continuously. So this class
     presses once when a spoof begins and releases once when it expires, exactly like the
-    hardware path (SDL2Window::_handleKey fires once per physical press/release).
+    hardware path (SDL3Window::_handleKey fires once per physical press/release).
 
     Main-thread only: apply* is called from queued closures during the pump, and update()
     from the pump itself. Both run on the main thread, so no locking is needed here.

@@ -12,7 +12,7 @@ extern "C" const char* avPlayerChooseProject();
 
 #if defined(TARGET_APPLE_IPHONE) || defined(TARGET_ANDROID)
     //SDL provides the wrapped startup on mobile.
-    #include <SDL.h>
+    #include <SDL3/SDL_main.h>
 #endif
 
 #if defined(TARGET_ANDROID)

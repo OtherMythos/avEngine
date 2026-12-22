@@ -89,7 +89,7 @@ calls `REGISTER_PLUGIN("Name", Namespace::PluginClass)` for each one.
   |---|---|---|---|---|
   | macOS | `av` exports every global | all of it | yes | yes, by accident of Mach-O exporting everything |
   | Linux | `libavCore.so` exports all of it | `av`, through `CMake/pluginExports.list` | `av`, same list | only what the engine happens to reference |
-  | Windows | `avCore.lib`, functions only | `avCore.lib`, through `CMake/GeneratePluginExports.cmake` | SDL is a DLL, so link `SDL2d.lib`/`SDL2.lib` | no |
+  | Windows | `avCore.lib`, functions only | `avCore.lib`, through `CMake/GeneratePluginExports.cmake` | SDL is a DLL, so link `SDL3.lib` (the same name in Debug and Release) | no |
 
   How a plugin links: on macOS with `-undefined dynamic_lookup`; on Linux with its undefined
   symbols left for `dlopen` to resolve; on Windows against `avCore.lib`. A Windows plugin should

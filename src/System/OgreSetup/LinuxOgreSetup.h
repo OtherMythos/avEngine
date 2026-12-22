@@ -14,9 +14,6 @@
 #include "Terrain/terra/Hlms/OgreHlmsTerra.h"
 #include "Compositor/OgreCompositorWorkspace.h"
 
-#include <SDL.h>
-#include <SDL_syswm.h>
-
 #include "filesystem/path.h"
 
 namespace AV{
@@ -65,13 +62,12 @@ namespace AV{
                 return;
             }
 
-            SDL2Window *sdlWindow = (SDL2Window*)window;
+            SDL3Window *sdlWindow = (SDL3Window*)window;
 
             Ogre::NameValuePairList params;
 
             params["parentWindowHandle"] = sdlWindow->getHandle();
-            SDL_SysWMinfo wmInfo;
-            params["SDL2x11"] = sdlWindow->getX11Handle(&wmInfo);
+            params["SDL2x11"] = sdlWindow->getX11Handle();
             params["gamma"] = "yes";
 
             Ogre::uint32 width = SystemSettings::getDefaultWindowWidth();

@@ -7,16 +7,22 @@
     #import <AppKit/NSWindow.h>
 #endif
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 namespace AV
 {
 
-    unsigned long WindowContentViewHandle(const SDL_SysWMinfo &info)
+    #ifdef TARGET_APPLE_IPHONE
+    static UIWindow* _getUIWindow(SDL_Window* window){
+        return (__bridge UIWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_UIKIT_WINDOW_POINTER, nullptr);
+    }
+    #endif
+
+    unsigned long WindowContentViewHandle(SDL_Window* window)
     {
         #ifndef TARGET_APPLE_IPHONE
-        NSWindow *window = info.info.cocoa.window;
-        NSView *view = [window contentView];
+        NSWindow *nsWindow = (__bridge NSWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+        NSView *view = [nsWindow contentView];
         return (unsigned long)view;
         #endif
 
@@ -33,10 +39,10 @@ namespace AV
         return [[[possibleURLs firstObject] path] UTF8String];
     }
 
-    void AssignViewToSDLWindow(const SDL_SysWMinfo &info, Ogre::Window* win)
+    void AssignViewToSDLWindow(SDL_Window* window, Ogre::Window* win)
     {
         #ifdef TARGET_APPLE_IPHONE
-        UIWindow * appWindow = info.info.uikit.window;
+        UIWindow * appWindow = _getUIWindow(window);
         UIViewController * rootViewController = appWindow.rootViewController;
         UIView * myView = [appWindow.subviews objectAtIndex:0];
         myView.opaque = NO;
@@ -60,10 +66,10 @@ namespace AV
         #endif
     }
 
-    NativeScreenSafeInsets GetScreenSafeAreaInsets(const SDL_SysWMinfo &info){
+    NativeScreenSafeInsets GetScreenSafeAreaInsets(SDL_Window* window){
         NativeScreenSafeInsets insets;
         #ifdef TARGET_APPLE_IPHONE
-        UIWindow * appWindow = info.info.uikit.window;
+        UIWindow * appWindow = _getUIWindow(window);
         UIEdgeInsets edgeInsets = appWindow.safeAreaInsets;
         insets.left = edgeInsets.left;
         insets.top = edgeInsets.top;

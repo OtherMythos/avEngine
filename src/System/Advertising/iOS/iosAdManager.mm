@@ -5,8 +5,7 @@
 
 #import <GoogleMobileAds/GoogleMobileAds.h>
 #import <UIKit/UIKit.h>
-#include "SDL.h"
-#include "SDL_syswm.h"
+#include <SDL3/SDL.h>
 #include "Event/Events/AdvertisingEvent.h"
 #include "Event/EventDispatcher.h"
 
@@ -84,10 +83,9 @@ static UIViewController* _getSDLViewController(iOSAdDelegate* delegate) {
 
     SDL_Window* sdlWindow = SDL_GL_GetCurrentWindow();
     if(sdlWindow) {
-        SDL_SysWMinfo wmInfo;
-        SDL_VERSION(&wmInfo.version);
-        if(SDL_GetWindowWMInfo(sdlWindow, &wmInfo) == SDL_TRUE) {
-            UIViewController* vc = wmInfo.info.uikit.window.rootViewController;
+        UIWindow* uiWindow = (__bridge UIWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(sdlWindow), SDL_PROP_WINDOW_UIKIT_WINDOW_POINTER, nullptr);
+        if(uiWindow) {
+            UIViewController* vc = uiWindow.rootViewController;
             if(vc && delegate) {
                 delegate.cachedViewController = vc;
             }
