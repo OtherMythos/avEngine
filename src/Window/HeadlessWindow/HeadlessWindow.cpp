@@ -66,7 +66,7 @@ namespace AV {
         _open = true;
 
         //Read again here rather than relying on initialise(), as the Squirrel setup() function runs
-        //between the two and can change the intended size, which SDL2Window also reads in open().
+        //between the two and can change the intended size, which SDL3Window also reads in open().
         _width = SystemSettings::getDefaultWindowWidth();
         _height = SystemSettings::getDefaultWindowHeight();
 
@@ -109,7 +109,7 @@ namespace AV {
     }
 
     void HeadlessWindow::injectOgreWindow(Ogre::Window *window){
-        //Unlike SDL2Window there's deliberately no requestResolution here. This window is
+        //Unlike SDL3Window there's deliberately no requestResolution here. This window is
         //only a bootstrap for the render system and is never rendered to, so its size is
         //irrelevant. The size that matters belongs to mRenderTexture.
         _ogreWindow = window;

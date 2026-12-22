@@ -7,7 +7,7 @@
 
 #include "Util/SimpleFileParser.h"
 
-#include "Window/SDL2Window/SDL2Window.h"
+#include "Window/SDL3Window/SDL3Window.h"
 #if !defined(TARGET_APPLE_IPHONE) && !defined(TARGET_ANDROID)
     #include "Window/HeadlessWindow/HeadlessWindow.h"
 #endif
@@ -128,7 +128,7 @@ namespace AV {
         }else
 #endif
         {
-            _window = std::make_shared<SDL2Window>();
+            _window = std::make_shared<SDL3Window>();
         }
 
         if(SystemSettings::getPhysicsCompletelyDisabled()) mThreadManager = 0;

@@ -14,12 +14,13 @@
 
 #ifdef __APPLE__
     //TODO change this to be something else.
-    #include "Window/SDL2Window/MacOS/MacOSUtils.h"
+    #include "Window/SDL3Window/MacOS/MacOSUtils.h"
 #endif
 
 #ifdef TARGET_ANDROID
 
-    #include <SDL_filesystem.h>
+    #include <SDL3/SDL_filesystem.h>
+    #include <SDL3/SDL_stdinc.h>
 
 #endif
 

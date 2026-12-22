@@ -85,7 +85,7 @@ These include:
  * [ColibriGUI](https://github.com/darksylinc/colibrigui/)
  * [OpenAL-soft](https://github.com/kcat/openal-soft)
  * [libsndfile](https://github.com/libsndfile/libsndfile)
- * [SDL2](https://github.com/libsdl-org/SDL)
+ * [SDL3](https://github.com/libsdl-org/SDL)
  * [rapidjson](https://github.com/Tencent/rapidjson)
  * [tinyXML2](https://github.com/leethomason/tinyxml2)
  * [RLottie](https://github.com/Samsung/rlottie)

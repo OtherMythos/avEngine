@@ -1,7 +1,7 @@
 #define PL_MPEG_IMPLEMENTATION
 #include "MpegVideo.h"
 
-#include <SDL_rwops.h>
+#include <SDL3/SDL_iostream.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -67,23 +67,23 @@ namespace AV{
         void loadVideoBytes(plm_buffer_t* buffer, void* user){
             //Mirror pl_mpeg's stdio loader so the same path can stream from SDL's APK files.
             plm_buffer_discard_read_bytes(buffer);
-            const auto count = SDL_RWread(static_cast<SDL_RWops*>(user), buffer->bytes + buffer->length,
-                                          1, buffer->capacity - buffer->length);
+            const auto count = SDL_ReadIO(static_cast<SDL_IOStream*>(user), buffer->bytes + buffer->length,
+                                          buffer->capacity - buffer->length);
             buffer->length += count;
             buffer->has_ended = count == 0;
         }
 
         void seekVideoBytes(plm_buffer_t*, std::size_t offset, void* user){
-            SDL_RWseek(static_cast<SDL_RWops*>(user), static_cast<Sint64>(offset), RW_SEEK_SET);
+            SDL_SeekIO(static_cast<SDL_IOStream*>(user), static_cast<Sint64>(offset), SDL_IO_SEEK_SET);
         }
 
         std::size_t tellVideoBytes(plm_buffer_t*, void* user){
-            return static_cast<std::size_t>(SDL_RWtell(static_cast<SDL_RWops*>(user)));
+            return static_cast<std::size_t>(SDL_TellIO(static_cast<SDL_IOStream*>(user)));
         }
     }
 
-    void MpegVideo::CloseFile::operator()(SDL_RWops* file) const{
-        SDL_RWclose(file);
+    void MpegVideo::CloseFile::operator()(SDL_IOStream* file) const{
+        SDL_CloseIO(file);
     }
 
     void MpegVideo::DestroyDecoder::operator()(plm_t* decoder) const{
@@ -91,12 +91,12 @@ namespace AV{
     }
 
     MpegVideo::MpegVideo(const std::string& path)
-        : mFile(SDL_RWFromFile(path.c_str(), "rb")){
+        : mFile(SDL_IOFromFile(path.c_str(), "rb")){
         if(!mFile){
             throw std::runtime_error("Cannot open MPEG-1 video '" + path + "'.");
         }
 
-        const auto size = SDL_RWsize(mFile.get());
+        const auto size = SDL_GetIOSize(mFile.get());
         if(size <= 0 || static_cast<std::uint64_t>(size) > std::numeric_limits<std::size_t>::max()){
             throw std::runtime_error("Cannot read MPEG-1 video '" + path + "'.");
         }

@@ -1,6 +1,6 @@
-#include "SDL2InputMapper.h"
+#include "SDL3InputMapper.h"
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "Input/InputManager.h"
 #include <string>
 #include <cassert>
@@ -9,7 +9,7 @@
 #include "System/EnginePrerequisites.h"
 
 namespace AV{
-    SDL2InputMapper::SDL2InputMapper(){
+    SDL3InputMapper::SDL3InputMapper(){
         for(int i = 0; i < MAX_INPUT_DEVICES; i++)
             mDeviceActionSets[i] = 0;
 
@@ -22,15 +22,15 @@ namespace AV{
         mKeyboardActionSet = 0;
     }
 
-    SDL2InputMapper::~SDL2InputMapper(){
+    SDL3InputMapper::~SDL3InputMapper(){
 
     }
 
-    void SDL2InputMapper::initialise(InputManager* inMan){
+    void SDL3InputMapper::initialise(InputManager* inMan){
         mInputManager = inMan;
     }
 
-    void SDL2InputMapper::setActionSetForDevice(InputDeviceId device, ActionSetHandle id){
+    void SDL3InputMapper::setActionSetForDevice(InputDeviceId device, ActionSetHandle id){
         ActionSetHandle oldSet = INVALID_ACTION_SET_HANDLE;
         if(device == ANY_INPUT_DEVICE){
             mInputManager->notifyDeviceChangedActionSet(this, id, mKeyboardActionSet, KEYBOARD_INPUT_DEVICE);
@@ -61,7 +61,7 @@ namespace AV{
         return INVALID_ACTION_HANDLE;
     }
 
-    ActionHandle SDL2InputMapper::isActionMappedToActionSet(InputDeviceId dev, ActionHandle action, ActionSetHandle targetSet) const{
+    ActionHandle SDL3InputMapper::isActionMappedToActionSet(InputDeviceId dev, ActionHandle action, ActionSetHandle targetSet) const{
         InputManager::ActionHandleContents contents;
         mInputManager->_readActionHandle(&contents, action);
         assert(contents.actionSetId != targetSet);
@@ -78,7 +78,7 @@ namespace AV{
         return INVALID_ACTION_HANDLE;
     }
 
-    void SDL2InputMapper::setNumActionSets(int num){
+    void SDL3InputMapper::setNumActionSets(int num){
         if(num != mMap.size()){
             mMap.clear();
             for(int i = 0; i < num; i++)
@@ -87,7 +87,7 @@ namespace AV{
         clearAllMapping();
     }
 
-    void SDL2InputMapper::setupMap(){
+    void SDL3InputMapper::setupMap(){
         //OPTIMISATION to improve startup I should have something to return handles when they're created, so they can just be passed here.
         //Otherwise this is an o(n) lookup for each.
 
@@ -98,28 +98,28 @@ namespace AV{
 
         ActionHandle leftMove = mInputManager->getAxisActionHandle("LeftMove");
         ActionHandle rightMove = mInputManager->getAxisActionHandle("RightMove");
-        mMap[0].mappedAxis[(int)SDL_CONTROLLER_AXIS_LEFTX] = leftMove;
-        mMap[0].mappedAxis[(int)SDL_CONTROLLER_AXIS_LEFTY] = leftMove;
-        mMap[0].mappedAxis[(int)SDL_CONTROLLER_AXIS_RIGHTX] = rightMove;
-        mMap[0].mappedAxis[(int)SDL_CONTROLLER_AXIS_RIGHTY] = rightMove;
+        mMap[0].mappedAxis[(int)SDL_GAMEPAD_AXIS_LEFTX] = leftMove;
+        mMap[0].mappedAxis[(int)SDL_GAMEPAD_AXIS_LEFTY] = leftMove;
+        mMap[0].mappedAxis[(int)SDL_GAMEPAD_AXIS_RIGHTX] = rightMove;
+        mMap[0].mappedAxis[(int)SDL_GAMEPAD_AXIS_RIGHTY] = rightMove;
 
         ActionHandle accept = mInputManager->getButtonActionHandle("Accept");
         ActionHandle decline = mInputManager->getButtonActionHandle("Decline");
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_A] = accept;
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_B] = decline;
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_X] = mInputManager->getButtonActionHandle("Menu");
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_Y] = mInputManager->getButtonActionHandle("Options");
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_START] = mInputManager->getButtonActionHandle("Start");
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_BACK] = mInputManager->getButtonActionHandle("Select");
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_SOUTH] = accept;
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_EAST] = decline;
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_WEST] = mInputManager->getButtonActionHandle("Menu");
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_NORTH] = mInputManager->getButtonActionHandle("Options");
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_START] = mInputManager->getButtonActionHandle("Start");
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_BACK] = mInputManager->getButtonActionHandle("Select");
 
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_DPAD_UP] = mInputManager->getButtonActionHandle("DirectionUp");
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_DPAD_DOWN] = mInputManager->getButtonActionHandle("DirectionDown");
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_DPAD_LEFT] = mInputManager->getButtonActionHandle("DirectionLeft");
-        mMap[0].mappedButtons[(int)SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = mInputManager->getButtonActionHandle("DirectionRight");
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_DPAD_UP] = mInputManager->getButtonActionHandle("DirectionUp");
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_DPAD_DOWN] = mInputManager->getButtonActionHandle("DirectionDown");
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_DPAD_LEFT] = mInputManager->getButtonActionHandle("DirectionLeft");
+        mMap[0].mappedButtons[(int)SDL_GAMEPAD_BUTTON_DPAD_RIGHT] = mInputManager->getButtonActionHandle("DirectionRight");
 
-        mMap[0].mappedKeys[(int)SDLK_z] = accept;
-        mMap[0].mappedKeys[(int)SDLK_x] = decline;
-        mapKeyboardAxis((int)SDLK_d, (int)SDLK_s, (int)SDLK_a, (int)SDLK_w, leftMove);
+        mMap[0].mappedKeys[(int)SDLK_Z] = accept;
+        mMap[0].mappedKeys[(int)SDLK_X] = decline;
+        mapKeyboardAxis((int)SDLK_D, (int)SDLK_S, (int)SDLK_A, (int)SDLK_W, leftMove);
 
         //Map the gui input
         mappedGuiKeys[(int)SDL_SCANCODE_UP] = GuiInputTypes::Top;
@@ -128,20 +128,20 @@ namespace AV{
         mappedGuiKeys[(int)SDL_SCANCODE_RIGHT] = GuiInputTypes::Right;
         mappedGuiKeys[(int)SDL_SCANCODE_RETURN] = GuiInputTypes::Primary;
 
-        mappedGuiButtons[(int)SDL_CONTROLLER_BUTTON_A] = GuiInputTypes::Primary;
-        mappedGuiButtons[(int)SDL_CONTROLLER_BUTTON_DPAD_UP] = GuiInputTypes::Top;
-        mappedGuiButtons[(int)SDL_CONTROLLER_BUTTON_DPAD_DOWN] = GuiInputTypes::Bottom;
-        mappedGuiButtons[(int)SDL_CONTROLLER_BUTTON_DPAD_LEFT] = GuiInputTypes::Left;
-        mappedGuiButtons[(int)SDL_CONTROLLER_BUTTON_DPAD_RIGHT] = GuiInputTypes::Right;
+        mappedGuiButtons[(int)SDL_GAMEPAD_BUTTON_SOUTH] = GuiInputTypes::Primary;
+        mappedGuiButtons[(int)SDL_GAMEPAD_BUTTON_DPAD_UP] = GuiInputTypes::Top;
+        mappedGuiButtons[(int)SDL_GAMEPAD_BUTTON_DPAD_DOWN] = GuiInputTypes::Bottom;
+        mappedGuiButtons[(int)SDL_GAMEPAD_BUTTON_DPAD_LEFT] = GuiInputTypes::Left;
+        mappedGuiButtons[(int)SDL_GAMEPAD_BUTTON_DPAD_RIGHT] = GuiInputTypes::Right;
 
         //TODO this could probably be dropped to just the two values per struct.
-        mappedAxis[SDL_CONTROLLER_AXIS_LEFTX] = {
+        mappedAxis[SDL_GAMEPAD_AXIS_LEFTX] = {
             GuiInputTypes::Top,
             GuiInputTypes::Bottom,
             GuiInputTypes::Left,
             GuiInputTypes::Right
         };
-        mappedAxis[SDL_CONTROLLER_AXIS_LEFTY] = {
+        mappedAxis[SDL_GAMEPAD_AXIS_LEFTY] = {
             GuiInputTypes::Top,
             GuiInputTypes::Bottom,
             GuiInputTypes::Left,
@@ -149,27 +149,27 @@ namespace AV{
         };
     }
 
-    ActionHandle SDL2InputMapper::getAxisMap(InputDeviceId device, int axis){
+    ActionHandle SDL3InputMapper::getAxisMap(InputDeviceId device, int axis){
         assert(axis < MAX_AXIS);
         MappedData& mapData = mMap[mDeviceActionSets[device]];
         auto it = mapData.mappedAxis.find(axis);
         return it == mapData.mappedAxis.end() ? INVALID_ACTION_HANDLE : it->second;
     }
 
-    ActionHandle SDL2InputMapper::getButtonMap(InputDeviceId device, int button){
+    ActionHandle SDL3InputMapper::getButtonMap(InputDeviceId device, int button){
         //Assert here rather than if.
-        //It's more efficient, and assuming nothing changes in SDL2 then there should be no case of a larger button being pressed.
+        //It's more efficient, and assuming nothing changes in SDL then there should be no case of a larger button being pressed.
         assert(button < MAX_BUTTONS);
         MappedData& mapData = mMap[mDeviceActionSets[device]];
         auto it = mapData.mappedButtons.find(button);
         return it == mapData.mappedButtons.end() ? INVALID_ACTION_HANDLE : it->second;
     }
 
-    ActionHandle SDL2InputMapper::getKeyboardMap(int key){
+    ActionHandle SDL3InputMapper::getKeyboardMap(int key){
         return mMap[mKeyboardActionSet].mappedKeys[key];
     }
 
-    bool SDL2InputMapper::mapControllerInput(int key, ActionHandle action){
+    bool SDL3InputMapper::mapControllerInput(int key, ActionHandle action){
         InputManager::ActionHandleContents contents;
         mInputManager->_readActionHandle(&contents, action);
 
@@ -179,12 +179,12 @@ namespace AV{
         }else if(contents.type == ActionType::StickPadGyro){
             //1 Right Axis
             //Anything else Left axis
-            mMap[contents.actionSetId].mappedAxis[key == 1 ? SDL_CONTROLLER_AXIS_RIGHTX : SDL_CONTROLLER_AXIS_LEFTX] = action;
-            mMap[contents.actionSetId].mappedAxis[key == 1 ? SDL_CONTROLLER_AXIS_RIGHTY : SDL_CONTROLLER_AXIS_LEFTY] = action;
+            mMap[contents.actionSetId].mappedAxis[key == 1 ? SDL_GAMEPAD_AXIS_RIGHTX : SDL_GAMEPAD_AXIS_LEFTX] = action;
+            mMap[contents.actionSetId].mappedAxis[key == 1 ? SDL_GAMEPAD_AXIS_RIGHTY : SDL_GAMEPAD_AXIS_LEFTY] = action;
         }else if(contents.type == ActionType::AnalogTrigger){
-            static const SDL_GameControllerAxis axises[2] = {
-                SDL_CONTROLLER_AXIS_TRIGGERLEFT,
-                SDL_CONTROLLER_AXIS_TRIGGERRIGHT
+            static const SDL_GamepadAxis axises[2] = {
+                SDL_GAMEPAD_AXIS_LEFT_TRIGGER,
+                SDL_GAMEPAD_AXIS_RIGHT_TRIGGER
             };
             if(key > 1 || key < 0) key = 0;
             mMap[contents.actionSetId].mappedAxis[axises[key]] = action;
@@ -192,7 +192,7 @@ namespace AV{
         return true;
     }
 
-    bool SDL2InputMapper::mapKeyboardInput(int key, ActionHandle action){
+    bool SDL3InputMapper::mapKeyboardInput(int key, ActionHandle action){
         InputManager::ActionHandleContents contents;
         mInputManager->_readActionHandle(&contents, action);
 
@@ -206,7 +206,7 @@ namespace AV{
         return true;
     }
 
-    bool SDL2InputMapper::mapKeyboardAxis(int posX, int posY, int negX, int negY, ActionHandle action){
+    bool SDL3InputMapper::mapKeyboardAxis(int posX, int posY, int negX, int negY, ActionHandle action){
         InputManager::ActionHandleContents contents;
         mInputManager->_readActionHandle(&contents, action);
         assert(contents.type == ActionType::StickPadGyro);
@@ -219,7 +219,7 @@ namespace AV{
         return true;
     }
 
-    void SDL2InputMapper::clearAllMapping(){
+    void SDL3InputMapper::clearAllMapping(){
         for(MappedData& d : mMap){
             d.mappedKeys.clear();
             d.mappedAxis.clear();
@@ -227,35 +227,35 @@ namespace AV{
         }
     }
 
-    void SDL2InputMapper::mapGuiControllerInput(int button, GuiInputTypes t){
+    void SDL3InputMapper::mapGuiControllerInput(int button, GuiInputTypes t){
         if(button >= MAX_BUTTONS || button < 0) return;
         mappedGuiButtons[button] = t;
     }
 
-    void SDL2InputMapper::mapGuiKeyboardInput(int key, GuiInputTypes t){
+    void SDL3InputMapper::mapGuiKeyboardInput(int key, GuiInputTypes t){
         key = key & ~SDLK_SCANCODE_MASK;
         if(!_boundsCheckKey(key)) return;
 
         mappedGuiKeys[key] = t;
     }
 
-    void SDL2InputMapper::mapGuiControllerAxis(int axis, GuiInputTypes top, GuiInputTypes bottom, GuiInputTypes left, GuiInputTypes right){
+    void SDL3InputMapper::mapGuiControllerAxis(int axis, GuiInputTypes top, GuiInputTypes bottom, GuiInputTypes left, GuiInputTypes right){
         if(axis >= MAX_AXIS) return;
 
         mappedAxis[axis] = {top, bottom, left, right};
     }
 
-    GuiInputTypes SDL2InputMapper::getGuiActionForKey(int key) const{
+    GuiInputTypes SDL3InputMapper::getGuiActionForKey(int key) const{
         if(key >= MAX_KEYS) return GuiInputTypes::None;
         return mappedGuiKeys[key];
     }
 
-    GuiInputTypes SDL2InputMapper::getGuiActionForButton(int key) const{
+    GuiInputTypes SDL3InputMapper::getGuiActionForButton(int key) const{
         if(key >= MAX_BUTTONS) return GuiInputTypes::None;
         return mappedGuiButtons[key];
     }
 
-    bool SDL2InputMapper::getGuiActionForAxis(int key, GuiMappedAxisData* outData) const{
+    bool SDL3InputMapper::getGuiActionForAxis(int key, GuiMappedAxisData* outData) const{
         if(key >= MAX_AXIS) return false;
 
         //Assume if one is none they all are.

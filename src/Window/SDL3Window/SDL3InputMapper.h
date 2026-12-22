@@ -8,12 +8,12 @@ namespace AV{
     class InputManager;
 
     /**
-    Maps inputs for SDL2.
+    Maps inputs for SDL.
     */
-    class SDL2InputMapper : public InputMapper{
+    class SDL3InputMapper : public InputMapper{
     public:
-        SDL2InputMapper();
-        ~SDL2InputMapper();
+        SDL3InputMapper();
+        ~SDL3InputMapper();
 
         void initialise(InputManager* inMan);
 
@@ -60,7 +60,7 @@ namespace AV{
         //That's not that big of a problem though. The space might be useful in the future (for instance I might consider the mouse to be an axis).
         static const int MAX_KEYS = 255;
         static const int MAX_AXIS = 12;
-        static const int MAX_BUTTONS = 25;
+        static const int MAX_BUTTONS = 26;
 
         InputManager* mInputManager;
 

@@ -51,7 +51,7 @@ namespace AV {
                 return;
             }
 
-            SDL2Window *sdlWindow = (SDL2Window*)window;
+            SDL3Window *sdlWindow = (SDL3Window*)window;
 
             Ogre::NameValuePairList params;
 

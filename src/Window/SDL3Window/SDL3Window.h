@@ -2,24 +2,22 @@
 
 #include "Window/Window.h"
 
-#include "SDL_events.h"
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_video.h>
 #include "OgreString.h"
 #include "Input/InputPrerequisites.h"
-#include "SDL2InputMapper.h"
+#include "SDL3InputMapper.h"
 #include "Window/GuiInputProcessor.h"
-
-struct SDL_Window;
-struct SDL_SysWMinfo;
 
 namespace AV {
     class InputManager;
     class InputRouter;
     class GuiManager;
 
-    class SDL2Window : public Window{
+    class SDL3Window : public Window{
     public:
-        SDL2Window();
-        virtual ~SDL2Window();
+        SDL3Window();
+        virtual ~SDL3Window();
 
         /**
         updates the window.
@@ -65,7 +63,11 @@ namespace AV {
          The handle if the window can be queried successfully. 0 if not.
          */
         Ogre::String getHandle();
-        Ogre::String getX11Handle(SDL_SysWMinfo* wmInfo);
+        /**
+         Get a pointer to the X11 display and window, in the layout Ogre's "SDL2x11" window parameter expects.
+         It stays valid for as long as this window does.
+         */
+        Ogre::String getX11Handle();
         /**
          Setup any platform specific Ogre features.
          */
@@ -90,6 +92,15 @@ namespace AV {
         int getPositionY() const override;
         int getWindowDisplayIndex() override;
 
+        static int getNumDisplays();
+        /**
+         Get the bounds of a display, in the same coordinates as window positions and sizes.
+
+         @return
+         False if there is no display with that index.
+         */
+        static bool getDisplayBounds(int index, SDL_Rect* outRect);
+
         bool setFullscreen(FullscreenMode fullscreen) override;
 
         bool setBorderless(bool enable) override;
@@ -107,12 +118,12 @@ namespace AV {
     protected:
         SDL_Window* _SDLWindow;
         struct ControllerEntry{
-            SDL_GameController* controller;
-            InputDeviceId controllerId;
+            SDL_Gamepad* controller;
+            SDL_JoystickID joystickId;
         };
         ControllerEntry mOpenGameControllers[MAX_INPUT_DEVICES];
 
-        SDL2InputMapper inputMapper;
+        SDL3InputMapper inputMapper;
         GuiInputProcessor* mGuiInputProcessor;
         InputManager* mInputManager;
         InputRouter* mInputRouter;
@@ -132,7 +143,7 @@ namespace AV {
          The event to process.
          */
         void _handleEvent(SDL_Event &event);
-        static int _handleAppEvents(void *userdata, SDL_Event *event);
+        static bool SDLCALL _handleAppEvents(void *userdata, SDL_Event *event);
         void _handleBasicWindowEvent(const SDL_WindowEvent& event);
 
         /**
@@ -144,7 +155,7 @@ namespace AV {
          @param pressed
          Whether it was released or not.
          */
-        void _handleKey(SDL_Keysym key, bool pressed);
+        void _handleKey(const SDL_KeyboardEvent& key, bool pressed);
 
         void _handleMouseButton(int button, bool pressed);
         void _handleMouseMotion(float x, float y);
@@ -152,7 +163,6 @@ namespace AV {
         void _handleControllerAxis(const SDL_Event& e);
         void _handleControllerButton(const SDL_Event& e);
         void _handleDeviceChange(const SDL_Event& e);
-        void _handleJoystickAddition(const SDL_Event& e);
 
         /**
         Add a controller device.
@@ -160,9 +170,8 @@ namespace AV {
         Instead I have to run this in a loop rather than wait for the events.
         It should only be called as part of the add controller sdl event procedure.
         */
-        void _addController(InputDeviceId i);
-
-        std::vector<InputDeviceId> mRegisteredDevices;
+        void _addController(SDL_JoystickID joystick);
+        InputDeviceId _getDeviceForJoystick(SDL_JoystickID joystick) const;
 
         InputMapper* getInputMapper() override{
             return &inputMapper;
@@ -172,7 +181,7 @@ namespace AV {
         Resize the window and the ogre window based off a resize event.
 
         @param event
-        An SDL_WINDOWEVENT_RESIZED event. The argument needs to be this exact event type otherwise the function will return.
+        An SDL_EVENT_WINDOW_RESIZED event. The argument needs to be this exact event type otherwise the function will return.
         */
         void _resizeWindow(SDL_Event &event);
 
@@ -180,11 +189,24 @@ namespace AV {
         void _setupSystemCursors();
 
     private:
+        struct X11Handles{
+            void* display;
+            unsigned long window;
+        };
+        X11Handles mX11Handles;
+
         bool mResetInputsAtFrameEnd;
 
         static const int NUM_SYSTEM_CURSORS = 12;
         SDL_Cursor* mSystemCursors[NUM_SYSTEM_CURSORS];
 
         void _setSize(int width, int height);
+        bool _applyFullscreen(FullscreenMode fullscreen);
+
+        SDL_Point _getPosition() const;
+
+        //How many SDL coordinates make up one of the engine's.
+        float _getCoordinateScale() const;
+        static float _getDisplayCoordinateScale(SDL_DisplayID display);
     };
 }

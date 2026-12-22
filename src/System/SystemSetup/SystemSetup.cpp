@@ -1,7 +1,7 @@
 #include "SystemSetup.h"
 
 #ifdef __APPLE__
-    #include "Window/SDL2Window/MacOS/MacOSUtils.h"
+    #include "Window/SDL3Window/MacOS/MacOSUtils.h"
 #endif
 #include "SystemSettings.h"
 #include "System/SystemSetup/SystemSettings.h"
@@ -13,7 +13,7 @@
 #include "System/Util/PathUtils.h"
 
 #ifdef __APPLE__
-    #include "Window/SDL2Window/MacOS/MacOSUtils.h"
+    #include "Window/SDL3Window/MacOS/MacOSUtils.h"
 #endif
 
 #if defined __linux__ || defined __FreeBSD__
@@ -27,7 +27,7 @@
 #include <unordered_map>
 #include <sstream>
 #include <regex>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include <OgreFileSystemLayer.h>
 #include "Logger/Log.h"
 #include "filesystem/path.h"
@@ -59,9 +59,8 @@ namespace AV {
         #else
             //This will be the pwd on most platforms, and the resources in the app bundle on mac.
             //I'm using SDL to find the bundle path or pwd.
-            char *base_path = SDL_GetBasePath();
-            SystemSettings::_masterPath = std::string(base_path);
-            SDL_free(base_path);
+            const char* basePath = SDL_GetBasePath();
+            SystemSettings::_masterPath = basePath ? basePath : "";
         #endif
 
 

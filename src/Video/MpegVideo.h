@@ -8,7 +8,7 @@
 
 #include "ThirdParty/pl_mpeg/pl_mpeg.h"
 
-struct SDL_RWops;
+struct SDL_IOStream;
 
 namespace AV{
     class MpegVideo{
@@ -27,7 +27,7 @@ namespace AV{
 
     private:
         struct CloseFile{
-            void operator()(SDL_RWops* file) const;
+            void operator()(SDL_IOStream* file) const;
         };
         struct DestroyDecoder{
             void operator()(plm_t* decoder) const;
@@ -35,7 +35,7 @@ namespace AV{
 
         bool decodeFrame();
 
-        std::unique_ptr<SDL_RWops, CloseFile> mFile;
+        std::unique_ptr<SDL_IOStream, CloseFile> mFile;
         std::unique_ptr<plm_t, DestroyDecoder> mDecoder;
         plm_frame_t* mFrame = nullptr;
         double mFrameDuration = 0.0;

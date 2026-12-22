@@ -3,17 +3,17 @@
 #include "Logger/Log.h"
 
 #include "System/Base.h"
-#include "Window/SDL2Window/SDL2Window.h"
+#include "Window/SDL3Window/SDL3Window.h"
 
 #include <memory>
 
-class MockSDL2Window : public AV::SDL2Window{
+class MockSDL3Window : public AV::SDL3Window{
 public:
     MOCK_METHOD0(open, bool());
 };
 
 TEST(BaseTests, initialiseOpensWindow){
-//    std::shared_ptr<MockSDL2Window> window = std::make_shared<MockSDL2Window>();
+//    std::shared_ptr<MockSDL3Window> window = std::make_shared<MockSDL3Window>();
 //    
 //    EXPECT_CALL(*window, open).Times(testing::AtLeast(1));
 //    

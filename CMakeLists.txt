@@ -175,7 +175,7 @@ include_directories(
 
     ${RAPIDJSON_INCLUDE}
 
-    ${SDL2_INCLUDE_DIRS}
+    ${SDL3_INCLUDE_DIRS}
 
     ${StaticPluginIncludes}
 )
@@ -201,12 +201,14 @@ if(APPLE)
     set(MACOSX_BUNDLE_GUI_IDENTIFIER ${APP_BUNDLE_IDENTIFIER})
     set(MACOSX_BUNDLE_BUNDLE_NAME "av")
 
-    #TODO these are used by SDL2, but some of them seem unecessary i.e carbon.
+    #TODO these are used by SDL3, but some of them seem unecessary i.e carbon.
     #Is there a way to get rid of them?
     set(Frameworks
         "-framework AudioToolbox"
         "-framework CoreAudio"
         "-framework CoreVideo"
+        "-framework CoreMedia"
+        "-framework AVFoundation"
         "-framework CoreFoundation"
         "-framework QuartzCore"
         "-framework IOKit"
@@ -232,6 +234,7 @@ if(APPLE)
             "-framework Carbon"
             "-framework Cocoa"
             "-framework ForceFeedback"
+            "-weak_framework UniformTypeIdentifiers"
         )
     endif()
 
@@ -252,7 +255,7 @@ if(APPLE)
     set_source_files_properties(${OGRE_HLMS_SHADERS} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
 
     set(executable_extras
-        "src/Window/SDL2Window/MacOS/MacOSUtils.mm"
+        "src/Window/SDL3Window/MacOS/MacOSUtils.mm"
 
         ${OGRE_HLMS_SHADERS}
     )
@@ -261,7 +264,6 @@ if(APPLE)
         set(executable_extras
             ${executable_extras}
             ${CMAKE_CURRENT_LIST_DIR}/setup/ios/launchScreen.storyboard
-            ${SDL2_MAIN_FILE}
         )
     else()
         #macos needs the libraries to include them as frameworks.
@@ -396,7 +398,7 @@ if("${PLATFORM}" STREQUAL "android")
         ${RLottie_LIBRARY}
         ${Squirrel_STD_LIBRARY}
         ${Squirrel_LIBRARY}
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
         ${Bullet_LIBRARY}
         ${Colibri_LIBRARY}
         ${OpenALSoft_LIBRARY}
@@ -450,7 +452,7 @@ elseif( UNIX AND NOT APPLE)
         ${Squirrel_STD_LIBRARY}
         ${Squirrel_LIBRARY}
         -Wl,--no-whole-archive
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
         ${Bullet_LIBRARY}
         ${Colibri_LIBRARY}
         ${OpenALSoft_LIBRARY}
@@ -533,7 +535,7 @@ elseif(APPLE)
         ${Squirrel_LIBRARY}
         ${Ogre_LIBRARY}
         ${EntityX_LIBRARY}
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
         ${Colibri_LIBRARY}
         ${Bullet_LIBRARY}
         ${OpenALSoft_LIBRARY}
@@ -545,7 +547,7 @@ elseif(APPLE)
         ${iconv}
 
         ${Colibri_LIBRARY}
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
 
         ${RLottie_LIBRARY}
 
@@ -560,7 +562,7 @@ else()
         ${Squirrel_LIBRARY}
         ${Ogre_LIBRARY}
         ${EntityX_LIBRARY}
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
         ${Colibri_LIBRARY}
         ${Bullet_LIBRARY}
         ${OpenALSoft_LIBRARY}
@@ -576,7 +578,7 @@ else()
         avCore
 
         ${Colibri_LIBRARY}
-        ${SDL2_LIBRARIES}
+        ${SDL3_LIBRARIES}
     )
 
     #Export the Squirrel API from avCore.dll so plugins can link avCore.lib for it. SDL needs nothing
@@ -691,7 +693,7 @@ if(NOT APPLE)
     if(WIN32)
         add_custom_command(TARGET av POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy
-                ${OGRE_HLMS_PBS_DLL} ${OGRE_HLMS_UNLIT_DLL} ${OGRE_MAIN_DLL} ${OGRE_RENDER_GL_DLL} ${OGRE_RENDER_D3D11_DLL} ${OGRE_RENDER_VULKAN_DLL} ${OGRE_PLUGIN_PARTICLE_DLL} ${LIB_Z_DLL} ${SDL2_DLL} ${RLOTTIE_DLL} ${OGRE_AMD_ARGS}
+                ${OGRE_HLMS_PBS_DLL} ${OGRE_HLMS_UNLIT_DLL} ${OGRE_MAIN_DLL} ${OGRE_RENDER_GL_DLL} ${OGRE_RENDER_D3D11_DLL} ${OGRE_RENDER_VULKAN_DLL} ${OGRE_PLUGIN_PARTICLE_DLL} ${LIB_Z_DLL} ${SDL3_DLL} ${RLOTTIE_DLL} ${OGRE_AMD_ARGS}
                 $<TARGET_FILE_DIR:av>)
     endif()
 endif()

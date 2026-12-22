@@ -19,9 +19,9 @@ namespace AV{
         ~AndroidSetupHelper() = delete;
 
         static void setupAndroidAssetManager(){
-            JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
+            JNIEnv* env = (JNIEnv*)SDL_GetAndroidJNIEnv();
 
-            jobject activity = (jobject)SDL_AndroidGetActivity();
+            jobject activity = (jobject)SDL_GetAndroidActivity();
 
             jclass activity_class = env->GetObjectClass(activity);
 

@@ -1,9 +1,10 @@
 #pragma once
 
-#include <SDL_syswm.h>
 #include <string>
 
 #include "OgreWindow.h"
+
+struct SDL_Window;
 
 namespace AV{
 
@@ -13,12 +14,12 @@ namespace AV{
      @return
      A variable representing a pointer to the window. Pass that into ogre.
      */
-    extern unsigned long WindowContentViewHandle(const SDL_SysWMinfo &info);
+    extern unsigned long WindowContentViewHandle(SDL_Window* window);
 
     /**
-     Setup an SDL2 window with the correct ogre view.
+     Setup an SDL window with the correct ogre view.
      */
-    void AssignViewToSDLWindow(const SDL_SysWMinfo &info, Ogre::Window* win);
+    void AssignViewToSDLWindow(SDL_Window* window, Ogre::Window* win);
 
 
     std::string GetApplicationSupportDirectory();
@@ -26,5 +27,5 @@ namespace AV{
     struct NativeScreenSafeInsets{
         float left, right, top, bottom;
     };
-    NativeScreenSafeInsets GetScreenSafeAreaInsets(const SDL_SysWMinfo &info);
+    NativeScreenSafeInsets GetScreenSafeAreaInsets(SDL_Window* window);
 }
