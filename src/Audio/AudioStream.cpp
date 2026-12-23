@@ -3,6 +3,7 @@
 #include "Threading/JobDispatcher.h"
 #include "Threading/Jobs/Job.h"
 #include "sndfile.h"
+#include "AudioFile.h"
 #include <algorithm>
 #include <cmath>
 
@@ -22,7 +23,7 @@ namespace AV{
     }
 
     AudioStream::~AudioStream(){
-        if(mFile) sf_close(mFile);
+        AudioFile::close(mFile);
     }
 
     void AudioStream::reset(double seconds, bool looping, bool active){
@@ -117,11 +118,11 @@ namespace AV{
         std::string error;
         if(!mFile){
             SF_INFO info = {};
-            mFile = sf_open(mPath.c_str(), SFM_READ, &info);
+            mFile = AudioFile::open(mPath, &info);
             if(!mFile) error = "Could not open audio file: " + mPath;
             else if(info.channels < 1 || info.channels > 2 || info.samplerate < 1 || info.frames < 1 || !info.seekable){
                 error = "Streaming requires a non-empty seekable mono or stereo audio file";
-                sf_close(mFile);
+                AudioFile::close(mFile);
                 mFile = nullptr;
             }else{
                 mRate = info.samplerate;

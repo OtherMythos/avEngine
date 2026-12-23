@@ -27,6 +27,13 @@
     #include "MacOS/MacOSUtils.h"
 #endif
 
+#ifdef TARGET_ANDROID
+    #include "Windowing/Android/OgreVulkanAndroidWindow.h"
+    #include "OgreVulkanRenderSystem.h"
+    #include "OgreVulkanDevice.h"
+    #include "OgreRoot.h"
+#endif
+
 
 namespace AV {
 
@@ -73,6 +80,10 @@ namespace AV {
         }
 
         Ogre::WindowEventUtilities::messagePump();
+
+        #ifdef TARGET_ANDROID
+            if(mAndroidSurfaceLost && !mAndroidInBackground) _restoreAndroidSurface();
+        #endif
         SDL_PumpEvents();
 
         _pollForEvents();
@@ -146,7 +157,7 @@ namespace AV {
 
         #if defined(TARGET_APPLE_IPHONE) || defined(TARGET_ANDROID)
             flags |= SDL_WINDOW_FULLSCREEN;
-            SDL_SetEventFilter(_handleAppEvents, NULL);
+            SDL_SetEventFilter(_handleAppEvents, this);
 
             SDL_Rect rec;
             SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), &rec);
@@ -380,6 +391,11 @@ namespace AV {
             }
             return false;
         case SDL_EVENT_WILL_ENTER_BACKGROUND:
+            #ifdef TARGET_ANDROID
+                //Lifecycle events reach the filter on the engine's own thread, before SDL blocks it.
+                static_cast<SDL3Window*>(userdata)->mAndroidInBackground = true;
+                static_cast<SDL3Window*>(userdata)->_releaseAndroidSurface();
+            #endif
             /* Prepare your app to go into the background.  Stop loops, etc.
                This gets called when the user hits the home button, or gets a call.
             */
@@ -409,6 +425,10 @@ namespace AV {
             }
             return false;
         case SDL_EVENT_DID_ENTER_FOREGROUND:
+            #ifdef TARGET_ANDROID
+                static_cast<SDL3Window*>(userdata)->mAndroidInBackground = false;
+                static_cast<SDL3Window*>(userdata)->_restoreAndroidSurface();
+            #endif
             /* Restart your loops here.
                Your app is interactive and getting CPU again.
             */
@@ -528,6 +548,38 @@ namespace AV {
             }
         }
     }
+
+#ifdef TARGET_ANDROID
+    void SDL3Window::notifyRenderSurfaceLost(){
+        _releaseAndroidSurface();
+    }
+
+    void SDL3Window::_releaseAndroidSurface(){
+        if(mAndroidSurfaceLost) return;
+        mAndroidSurfaceLost = true;
+        Ogre::VulkanAndroidWindow* window = dynamic_cast<Ogre::VulkanAndroidWindow*>(_ogreWindow);
+        if(!window) return;
+        //A frame which threw part way through presenting leaves the window queued for a swap.
+        //Ogre would present it again on the next frame, after the swapchain has been rebuilt.
+        Ogre::VulkanRenderSystem* renderSystem = static_cast<Ogre::VulkanRenderSystem*>(Ogre::Root::getSingleton().getRenderSystem());
+        Ogre::FastArray<Ogre::VulkanWindowSwapChainBased*>& pendingSwap = renderSystem->getVulkanDevice()->mGraphicsQueue.mWindowsPendingSwap;
+        pendingSwap.erase(std::remove(pendingSwap.begin(), pendingSwap.end(), window), pendingSwap.end());
+        window->setNativeWindow(nullptr);
+        AV_INFO("Released the render surface.");
+    }
+
+    void SDL3Window::_restoreAndroidSurface(){
+        if(!mAndroidSurfaceLost) return;
+        //SDL clears this while there's no surface, and sets it again once Android has made the new one.
+        ANativeWindow* nativeWindow = static_cast<ANativeWindow*>(
+            SDL_GetPointerProperty(SDL_GetWindowProperties(_SDLWindow), SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, nullptr));
+        if(!nativeWindow) return;
+        Ogre::VulkanAndroidWindow* window = dynamic_cast<Ogre::VulkanAndroidWindow*>(_ogreWindow);
+        if(window) window->setNativeWindow(nativeWindow);
+        mAndroidSurfaceLost = false;
+        AV_INFO("Restored the render surface.");
+    }
+#endif
 
     void SDL3Window::injectOgreWindow(Ogre::Window *window){
         _ogreWindow = window;

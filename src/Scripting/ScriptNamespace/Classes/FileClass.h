@@ -2,6 +2,7 @@
 
 #include <squirrel.h>
 #include <fstream>
+#include <sstream>
 
 namespace AV{
 
@@ -29,9 +30,12 @@ namespace AV{
         Data stored against a squirrel File instance.
         As well as the underlying stream, this tracks whether the file was opened
         with read and/or write access so the relevant api calls can be rejected.
+        On Android res:// files live inside the apk, so they are read into assetStream instead.
         */
         struct FileClassData{
-            std::fstream stream;
+            std::fstream fileStream;
+            std::stringstream assetStream;
+            std::iostream* stream = &fileStream;
             bool readable = true;
             bool writable = true;
         };

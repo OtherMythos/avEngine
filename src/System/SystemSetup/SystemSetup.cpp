@@ -374,6 +374,10 @@ namespace AV {
             SystemSettings::mAvailableRenderSystems = {
                 SystemSettings::RenderSystemTypes::RENDER_SYSTEM_METAL
             };
+        #elif defined(TARGET_ANDROID)
+            SystemSettings::mAvailableRenderSystems = {
+                SystemSettings::RenderSystemTypes::RENDER_SYSTEM_VULKAN
+            };
         #elif __linux__ || __FreeBSD__
             SystemSettings::mAvailableRenderSystems = {
                 SystemSettings::RenderSystemTypes::RENDER_SYSTEM_OPENGL,

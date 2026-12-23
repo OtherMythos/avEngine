@@ -1,6 +1,7 @@
 #include "AudioBufferOpenAL.h"
 
 #include "sndfile.h"
+#include "Audio/AudioFile.h"
 
 #include "AL/al.h"
 #include "AL/alext.h"
@@ -53,7 +54,7 @@ namespace AV{
         sf_count_t num_frames;
 
         /* Open the audio file and check that it's usable. */
-        sndfile = sf_open(path.c_str(), SFM_READ, &sfinfo);
+        sndfile = AudioFile::open(path, &sfinfo);
         if(!sndfile)
         {
             mError = sf_strerror(sndfile);
@@ -70,7 +71,7 @@ namespace AV{
 #endif
             mError = "Invalid sample count, channel count or sample rate";
             //AV_ERROR("Bad sample count in %s (%" PRId64 ")\n", path, sfinfo.frames);
-            sf_close(sndfile);
+            AudioFile::close(sndfile);
             return;
         }
 
@@ -97,7 +98,7 @@ namespace AV{
 #ifdef DEBUG_SERVER
             debugLoadFailure("Unsupported channel count: " + std::to_string(sfinfo.channels));
 #endif
-            sf_close(sndfile);
+            AudioFile::close(sndfile);
             return;
         }
 
@@ -108,7 +109,7 @@ namespace AV{
 #ifdef DEBUG_SERVER
             debugLoadFailure("Could not allocate decoded sample buffer");
 #endif
-            sf_close(sndfile);
+            AudioFile::close(sndfile);
             return;
         }
 
@@ -120,7 +121,7 @@ namespace AV{
 #endif
             mError = "Could not decode all audio samples";
             free(mMembuf);
-            sf_close(sndfile);
+            AudioFile::close(sndfile);
             //fprintf(stderr, "Failed to read samples in {} (%" PRId64 ")\n", path, num_frames);
             return;
         }
@@ -143,7 +144,7 @@ namespace AV{
 #endif
 
         free(mMembuf);
-        sf_close(sndfile);
+        AudioFile::close(sndfile);
 
         /* Check if an error occured, and clean up if so. */
         err = alGetError();

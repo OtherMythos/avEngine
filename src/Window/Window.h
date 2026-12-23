@@ -165,6 +165,17 @@ namespace AV{
          */
         virtual Ogre::TextureGpu* getRenderTexture() const;
 
+        /**
+         @return Whether there is a surface to render into. Android takes the window's surface away
+         while the app is in the background, and the render window has to be given the new one.
+         */
+        virtual bool isRenderSurfaceAvailable() const { return true; }
+        /**
+         Called when a frame failed because the platform took the surface away part way through it.
+         Rendering stops until the window can attach a surface again.
+         */
+        virtual void notifyRenderSurfaceLost() { }
+
         //TODO Get rid of this!
         //It seems that in order to properly shut the engine down I need to destroy the root before closing the window.
         //I can do checks in the update as to whether to close, but it seems like renderOneFrame will hang if the window has already been destroyed.

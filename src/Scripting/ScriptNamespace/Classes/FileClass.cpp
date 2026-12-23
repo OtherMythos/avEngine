@@ -5,6 +5,10 @@
 #include "Scripting/ScriptNamespace/ScriptUtils.h"
 #include <fstream>
 
+#ifdef TARGET_ANDROID
+    #include "System/Util/FileSystemHelper.h"
+#endif
+
 namespace AV{
     SQObject FileClass::classObject;
 
@@ -76,11 +80,24 @@ namespace AV{
         sq_getinstanceup(vm, 1, &p, 0, false);
 
         FileClassData* f = (FileClassData*)p;
-        f->stream.close();
-        f->stream.clear();
-        f->stream.open(outString, openMode);
-        if(f->stream.fail()){
-            return sq_throwerror(vm, "Error opening file.");
+        f->fileStream.close();
+        f->fileStream.clear();
+        f->assetStream.str("");
+        f->assetStream.clear();
+        f->stream = &(f->fileStream);
+        f->fileStream.open(outString, openMode);
+        if(f->fileStream.fail()){
+            #ifdef TARGET_ANDROID
+                std::string assetContents;
+                if(!readable || !FileSystemHelper::loadFileToString(assetContents, outString)){
+                    return sq_throwerror(vm, "Error opening file.");
+                }
+                f->assetStream.str(assetContents);
+                f->stream = &(f->assetStream);
+                writable = false;
+            #else
+                return sq_throwerror(vm, "Error opening file.");
+            #endif
         }
 
         f->readable = readable;
@@ -95,7 +112,7 @@ namespace AV{
 
         FileClassData* f = (FileClassData*)p;
         assert(f);
-        f->stream.close();
+        f->fileStream.close();
 
         return 0;
     }
@@ -112,7 +129,7 @@ namespace AV{
             return sq_throwerror(vm, "File was not opened for reading.");
         }
 
-        std::getline(f->stream, outString);
+        std::getline(*(f->stream), outString);
 
         sq_pushstring(vm, outString.c_str(), -1);
 
@@ -132,7 +149,7 @@ namespace AV{
             return sq_throwerror(vm, "File was not opened for writing.");
         }
 
-        f->stream.write(outString, strlen(outString));
+        f->stream->write(outString, strlen(outString));
 
         return 0;
     }
@@ -150,7 +167,7 @@ namespace AV{
             return sq_throwerror(vm, "File was not opened for writing.");
         }
 
-        f->stream << outString;
+        *(f->stream) << outString;
 
         return 0;
     }
@@ -161,7 +178,7 @@ namespace AV{
         FileClassData* f = (FileClassData*)p;
         assert(f);
 
-        sq_pushbool(vm, f->stream.fail() || f->stream.eof());
+        sq_pushbool(vm, f->stream->fail() || f->stream->eof());
 
         return 1;
     }
@@ -170,7 +187,7 @@ namespace AV{
         FileClassData* f = (FileClassData*)p;
         assert(f);
 
-        f->stream.close();
+        f->fileStream.close();
 
         delete f;
 

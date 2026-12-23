@@ -94,6 +94,7 @@ namespace AV {
 
     private:
         void _updateNodeDefragmentation();
+        bool _renderFrame(float timeSinceLastFrame);
 
         std::shared_ptr<Window> _window;
         //std::shared_ptr<Ogre::Root> _root;

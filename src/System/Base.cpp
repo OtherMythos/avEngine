@@ -68,6 +68,7 @@
     #endif
 #elif defined(TARGET_ANDROID)
     #include "OgreSetup/AndroidOgreSetup.h"
+    #include "OgreException.h"
 #elif (defined(__linux__) || defined(__FreeBSD__)) && !defined(TARGET_ANDROID)
     #include "OgreSetup/LinuxOgreSetup.h"
 #elif _WIN32
@@ -438,14 +439,14 @@ namespace AV {
         }
 
         mAudioManager->setSimulationPaused(mSimulationClock.mode() != SimulationClock::Mode::RUNNING);
-        if(open && !_window->wantsToClose && !mInBackground){
+        if(open && !_window->wantsToClose && !mInBackground && _window->isRenderSurfaceAvailable()){
             mGuiManager->flushDirtyLabels();
 #ifdef DEBUG_SERVER
             if(mDebugServer) mDebugServer->prepareVideoFrame(mSimulationClock.tick());
 #endif
             //Repeated inspection renders contribute no simulation time. Catch-up ticks share
             //one render so vsync cannot limit the fixed update rate to the display refresh rate.
-            if(_root->renderOneFrame(static_cast<Ogre::Real>(steps * mSimulationClock.deltaSeconds()))){
+            if(_renderFrame(static_cast<Ogre::Real>(steps * mSimulationClock.deltaSeconds()))){
                 ++rendered;
                 mSceneGraphStale = mScriptingStateManager->updateFrame() | mScriptPluginManager->updateFrame();
             }
@@ -469,6 +470,22 @@ namespace AV {
         if(mSimulationClock.mode() == SimulationClock::Mode::PAUSED){
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }
+    }
+
+    bool Base::_renderFrame(float timeSinceLastFrame){
+#ifdef TARGET_ANDROID
+        //Android destroys the surface from its own thread, so a frame can be under way when it goes.
+        //The lifecycle event that stops rendering arrives after that, so survive the failed frame.
+        try{
+            return _root->renderOneFrame(timeSinceLastFrame);
+        }catch(const Ogre::RenderingAPIException& e){
+            AV_WARN("Frame failed while the render surface was lost: {}", e.getDescription());
+            _window->notifyRenderSurfaceLost();
+            return false;
+        }
+#else
+        return _root->renderOneFrame(timeSinceLastFrame);
+#endif
     }
 
     bool Base::isOpen(){

@@ -179,6 +179,7 @@ returns the live catalog and its `apiVersion`. Parameters and response shapes ar
 | [docs/testing.md](docs/testing.md) | Running avUnit on Linux or Windows, writing or speeding up a unit test, testing private members, or working out what the integration suite's flags do and which tests are slow. |
 | [docs/plugins.md](docs/plugins.md) | Writing or loading a plugin, Squirrel or native, including the native ABI and symbol-export traps. |
 | [docs/headless.md](docs/headless.md) | Running headless: what behaves differently, and which render systems run with no display. |
+| [docs/android.md](docs/android.md) | Reading project files from the APK, handling the app going to the background, or checking what's missing on Android. |
 | [docs/debug-server.md](docs/debug-server.md) | Inspecting a running engine: scene graph, frame capture and comparison, `eval`, and debugging recipes. |
 | [docs/debug-server-input-and-gui.md](docs/debug-server-input-and-gui.md) | Driving a running engine: injecting input, reading the GUI, clicking widgets, or finding what swallowed a click. |
 | [docs/simulation-control.md](docs/simulation-control.md) | Pausing and stepping fixed ticks, pausing from script, holding input for N ticks, or working out what runs per tick. |

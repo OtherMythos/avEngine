@@ -115,6 +115,11 @@ namespace AV {
 
         void rumbleInputDevice(InputDeviceId device, float lowFreqStrength, float highFreqStrength, uint32 rumbleTimeMs) override;
 
+    #ifdef TARGET_ANDROID
+        bool isRenderSurfaceAvailable() const override { return !mAndroidSurfaceLost; }
+        void notifyRenderSurfaceLost() override;
+    #endif
+
     protected:
         SDL_Window* _SDLWindow;
         struct ControllerEntry{
@@ -171,6 +176,17 @@ namespace AV {
         It should only be called as part of the add controller sdl event procedure.
         */
         void _addController(SDL_JoystickID joystick);
+
+    #ifdef TARGET_ANDROID
+        /**
+         Android destroys the native window whenever the app leaves the foreground. The Vulkan
+         swapchain has to let go of it then, and be handed the new one when the app returns.
+         */
+        void _releaseAndroidSurface();
+        void _restoreAndroidSurface();
+        bool mAndroidSurfaceLost = false;
+        bool mAndroidInBackground = false;
+    #endif
         InputDeviceId _getDeviceForJoystick(SDL_JoystickID joystick) const;
 
         InputMapper* getInputMapper() override{
